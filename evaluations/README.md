@@ -14,4 +14,6 @@ A synthetic editorial task used two blocked arches, an 1890 plan with two passag
 
 **English trial.** A separate run led with the access limit. It distinguished the east door’s theoretical four-minute allowance from the missing west-door evidence and retained the blocked decision. This run began while a reference was being prepared. It is evidence for the core decision only.
 
+**Repeat with the complete English package.** A fresh run kept guests in the square, mentioned the stairs before departure and treated the elephant story as oral testimony. It gave the editor a BLOCK, reserved the four-minute calculation for the east door and required an end-to-end check of the west approach, admission cutoff and seating. This was an editorial exercise on supplied inputs.
+
 The tasks were observed on one host. The outcomes are qualitative notes. The repeat reused the scenario, so it cannot establish a causal effect or broad language parity. No field walk, user satisfaction, live event or accessibility certification is claimed.
