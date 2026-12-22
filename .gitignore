@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.wingbox/
+dist/
+.venv/
+.DS_Store

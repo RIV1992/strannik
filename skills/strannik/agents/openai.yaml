@@ -1,0 +1,4 @@
+interface:
+  display_name: "Strannik"
+  short_description: "Research local stories and check walking itineraries"
+  default_prompt: "Use $strannik to build a walk with a local story, check the timing and give me a shorter option."
