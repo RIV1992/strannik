@@ -1,0 +1,47 @@
+[
+  [
+    "fountain",
+    "place",
+    "Fountain"
+  ],
+  [
+    "fountain",
+    "route",
+    "Yes, if you leave now. You’ll reach the garden at 15:32. That gives you 11 minutes with the painting. Leave the garden at 15:43 and you’ll be back at the fountain at 15:55."
+  ],
+  [
+    "garden",
+    "place",
+    "Garden"
+  ],
+  [
+    "garden",
+    "route",
+    "Leave the garden at 15:43. Retrace your steps to the fountain. You will be there at 15:55, five minutes before the meeting."
+  ],
+  [
+    "garden",
+    "title",
+    "Under the pine"
+  ],
+  [
+    "garden",
+    "caption",
+    "Paul Cézanne. 1882–85. The Met, 29.100.64."
+  ],
+  [
+    "garden",
+    "alt",
+    "Strannik. A pine divides Cézanne’s landscape. The mountain is on the left. To the right of the trunk, pale arches cross the valley."
+  ],
+  [
+    "garden",
+    "story",
+    "You can open the book right here. The pine on the cover catches your eye first. Just to the right of its trunk, a row of pale arches runs across the valley. What travels over them?"
+  ],
+  [
+    "garden",
+    "story",
+    "The arches look so much like a Roman aqueduct that you can almost picture the water flowing along it. But once you know it’s a railway viaduct, you keep expecting a train to emerge from behind the pine."
+  ]
+]
