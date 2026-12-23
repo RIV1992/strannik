@@ -1,6 +1,8 @@
 # Странник
 
-[English](README.md) · [Манифест](MANIFESTO.ru.md) · [Версия 0.2.0](VERSION) · [MIT](LICENSE) · [Установка](docs/installation.md) · [Примеры](examples/tasks.md) · [Проверки](evaluations/README.md)
+[English](README.md) · [Манифест](MANIFESTO.ru.md) · [Версия 0.3.0](VERSION) · [Изменения](locales/ru/skills/strannik/CHANGELOG.md) · [MIT](LICENSE) · [Установка](docs/installation.md) · [Примеры](examples/tasks.md) · [Проверки](evaluations/README.md)
+
+**[0.3.0 · После сокращения](docs/release-v0.3.0.md)** · Убрали остановку, а голос в наушниках всё ещё зовёт туда? Проверьте, какие указания остались по обе стороны пропуска.
 
 <picture>
   <source media="(max-width: 680px)" srcset="docs/strannik/ru/cover-mobile.png">
@@ -81,6 +83,14 @@ python3 locales/ru/skills/strannik/scripts/read_guide.py route examples/strannik
 ```
 
 В подсказке до сих пор обещан приход в сад к 15:32. Редактор видит, где переписать переход. Для позднего старта здесь подойдёт «Оставайтесь у фонтана. Откройте альбом здесь».
+
+В [примере с мельницей](examples/after-edit.md) перед снятым мостиком остался рассказ. У него нет указаний пути. Чтобы найти последнюю команду перед рассказом, добавьте `--nearest`.
+
+```bash
+python3 locales/ru/skills/strannik/scripts/read_guide.py route examples/shorten.json --skip cross --skip shed --joins --nearest
+```
+
+В поле `before` у раздела `look` нет команды. Поле `nearest_before` указывает на развилку `fork` с выходом на север. После пропуска команд больше нет.
 
 Скрипты работают с переданными данными. Фактический проход, часы работы и доступность требуют отдельной проверки.
 

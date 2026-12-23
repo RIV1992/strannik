@@ -1,6 +1,8 @@
 # Strannik
 
-[Русский](README.ru.md) · [Manifesto](MANIFESTO.md) · [Version 0.2.0](VERSION) · [MIT](LICENSE) · [Install](docs/installation.md) · [Try it](examples/tasks.md) · [Evidence](evaluations/README.md)
+[Русский](README.ru.md) · [Manifesto](MANIFESTO.md) · [Version 0.3.0](VERSION) · [Changes](skills/strannik/CHANGELOG.md) · [MIT](LICENSE) · [Install](docs/installation.md) · [Try it](examples/tasks.md) · [Evidence](evaluations/README.md)
+
+**[0.3.0 · After the cut](docs/release-v0.3.0.md)** · A stop disappeared from the walk. Does the narration still send visitors there? Check the surviving directions on both sides.
 
 <picture>
   <source media="(max-width: 680px)" srcset="docs/strannik/en/cover-mobile.png">
@@ -81,6 +83,14 @@ python3 skills/strannik/scripts/read_guide.py route examples/strannik/guide.en.j
 ```
 
 The remaining instruction still promises arrival at the garden at 15:32. The editor sees where to intervene. For the late start, try “Stay at the fountain. Open the book here.”
+
+In the [mill example](examples/after-edit.md), the section before the removed footbridge contains only a story. Add `--nearest` to see the last surviving direction before that story.
+
+```bash
+python3 skills/strannik/scripts/read_guide.py route examples/shorten.json --skip cross --skip shed --joins --nearest
+```
+
+In `before`, the section `look` has no direction. The `nearest_before` field points to the north exit at `fork`. No directions remain after the cut.
 
 The scripts use the data you supply. Actual walking conditions, hours and access still need checking.
 

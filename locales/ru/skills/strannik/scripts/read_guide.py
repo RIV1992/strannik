@@ -54,8 +54,8 @@ def read_view(blocks, view, start=None, skip=()):
     return [{"section": key, "blocks": sections[key]} for key in kept]
 
 
-def review_joins(blocks, skip):
-    """Expose the directions bordering each cut. Never infer a new route."""
+def review_joins(blocks, skip, *, nearest=False):
+    """Return immediate neighbours, optionally looking past sections without directions."""
     sections = read_view(blocks, "route")
     omitted = set(skip)
     ids = {row["section"] for row in sections}
@@ -81,6 +81,27 @@ def review_joins(blocks, skip):
                           "after": edge(row)})
             skipped = []
         previous = row
+    if nearest:
+        # Scan in both directions. A single cut can span many sections, so
+        # remember one cue per cut, not one per omitted section.
+        def cues(rows, *, last):
+            current = None
+            in_cut = False
+            for row in rows:
+                if row["section"] in omitted:
+                    if not in_cut:
+                        yield current
+                    in_cut = True
+                    continue
+                in_cut = False
+                candidate = edge(row, last=last)
+                if candidate["route"] is not None:
+                    current = candidate
+
+        for join, cue in zip(joins, cues(sections, last=True), strict=True):
+            join["nearest_before"] = cue
+        for join, cue in zip(reversed(joins), cues(reversed(sections), last=False), strict=True):
+            join["nearest_after"] = cue
     return joins
 
 
@@ -92,13 +113,17 @@ def main():
     parser.add_argument("--skip", action="append", default=[], help="Omit a section, repeatable")
     parser.add_argument("--joins", action="store_true",
                         help="Show route instructions around each cut for manual review")
+    parser.add_argument("--nearest", action="store_true",
+                        help="Also include nearest surviving route cues on both sides of each cut")
     args = parser.parse_args()
+    if args.nearest and not args.joins:
+        parser.error("--nearest requires --joins")
     if args.joins and (args.view != "route" or args.start is not None or not args.skip):
         parser.error("--joins requires route and --skip, without --start")
     try:
         raw = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.buffer.read().decode("utf-8")
         blocks = json.loads(raw)
-        result = (review_joins(blocks, args.skip) if args.joins else
+        result = (review_joins(blocks, args.skip, nearest=args.nearest) if args.joins else
                   read_view(blocks, args.view, args.start, args.skip))
     except (OSError, ValueError, RecursionError) as error:
         parser.error(str(error))

@@ -1,5 +1,9 @@
 # Evaluation notes
 
+## 0.3.0 · 2026-12-23
+
+[After the cut · evidence and limitations](after-edit.md)
+
 ## 0.2.0 · 2026-12-23
 
 At the 0.1.0 source revision the documented reading command had no script to run. With a simple filter, skipping the garden still left a promise of arrival there at 15:32. The new `--joins` mode exposes that sentence for a human editor. The [reading tests](../tests/test_two_lines.py) check exact text, visibility, cut boundaries and both return calculations. The script does not judge the words, rebuild the journey or infer intent.

@@ -85,7 +85,7 @@ def read_package(folder, listing):
 def validate(root=ROOT, tag=None):
     version = (root / "VERSION").read_text().strip()
     require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Bad VERSION")
-    require(tag is None or tag == f"v{version}", "Tag differs from VERSION")
+    require(tag in (None, version, f"v{version}"), "Tag differs from VERSION")
     listing = paths(root)
     packages = {}
     for lang, path in FOLDERS.items():
@@ -99,7 +99,11 @@ def validate(root=ROOT, tag=None):
     require(license_text.startswith("MIT License\n") and
             license_text == en["LICENSE"] == ru["LICENSE"], "License drift")
     for lang, pkg in packages.items():
-        require(f"**{version} · " in pkg["SKILL.md"], f"Core version drift in {lang}")
+        core = pkg["SKILL.md"]
+        require(f"**{version} · " in core, f"Core version drift in {lang}")
+        require("(CHANGELOG.md)" in core, f"Missing changelog link in {lang}")
+        latest = re.search(r"^## (\S+) ", pkg["CHANGELOG.md"], re.MULTILINE)
+        require(latest and latest[1] == version, f"Changelog version drift in {lang}")
     for item in listing:
         if item.startswith("scripts/"):
             require(en[item] == ru[item], f"Tool drift in {item}")

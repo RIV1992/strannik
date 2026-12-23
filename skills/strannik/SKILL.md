@@ -5,7 +5,7 @@ description: "Build or audit travel guides, walks, museum visits, narrated route
 
 # Strannik
 
-**0.2.0 · Two Lines**
+**0.3.0 · After the cut** · [Changes](CHANGELOG.md)
 
 The green line gets you there. The terracotta line gives you a reason to go.
 

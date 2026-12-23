@@ -1,0 +1,8 @@
+[
+  ["fork", "place", "Mill fork"],
+  ["fork", "route", "The lane ends at the north exit."],
+  ["look", "story", "Count the hooks above the channel."],
+  ["cross", "route", "Follow the footbridge for six minutes."],
+  ["shed", "place", "South shed"],
+  ["shed", "route", "Leave through the south gate."]
+]

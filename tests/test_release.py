@@ -4,6 +4,7 @@ import json
 import re
 import runpy
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -73,9 +74,11 @@ class ReleaseTests(unittest.TestCase):
 
     def test_versions(self):
         version = (ROOT / "VERSION").read_text().strip()
-        validate(tag="v" + version)
-        with self.assertRaisesRegex(ValueError, "Tag"):
-            validate(tag="v999.999.999")
+        for tag in (version, "v" + version):
+            validate(tag=tag)
+        for tag in ("v999.999.999", "vv" + version, version + "-rc1", ""):
+            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "Tag"):
+                validate(tag=tag)
 
     def test_archives_are_reproducible_complete_and_portable(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -98,6 +101,28 @@ class ReleaseTests(unittest.TestCase):
                     self.assertEqual(archive.namelist(), sorted(expected))
                     for key, file in expected.items():
                         self.assertEqual(archive.read(key), file.read_text(encoding="utf-8").encode())
+
+    def test_extracted_packages_can_review_the_same_cut_offline(self):
+        version, listing, _ = validate()
+        blocks = (ROOT / "examples/shorten.json").read_bytes()
+        with tempfile.TemporaryDirectory() as temp:
+            dist = Path(temp)
+            build(dist)
+            for lang in FOLDERS:
+                with self.subTest(lang=lang):
+                    with ZipFile(dist / f"strannik-{lang}-v{version}.zip") as archive:
+                        self.assertEqual(archive.namelist(), sorted(f"strannik/{f}" for f in listing))
+                        archive.extractall(dist / lang)
+                    package = dist / lang / "strannik"
+                    result = subprocess.run(
+                        [sys.executable, "-I", "-B", "scripts/read_guide.py", "route",
+                         "--skip", "cross", "--skip", "shed", "--joins", "--nearest"],
+                        cwd=package, input=blocks, capture_output=True, timeout=10, check=True,
+                    )
+                    join, = json.loads(result.stdout)
+                    self.assertIsNone(join["before"]["route"])
+                    self.assertEqual(join["nearest_before"]["section"], "fork")
+                    self.assertIsNone(join["nearest_after"])
 
     def test_artwork_and_relative_paths_in_readmes(self):
         for lang, page in (("ru", "README.ru.md"), ("en", "README.md")):
