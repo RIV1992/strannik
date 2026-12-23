@@ -98,3 +98,21 @@ class ReleaseTests(unittest.TestCase):
                     self.assertEqual(archive.namelist(), sorted(expected))
                     for key, file in expected.items():
                         self.assertEqual(archive.read(key), file.read_text(encoding="utf-8").encode())
+
+    def test_artwork_and_relative_paths_in_readmes(self):
+        for lang, page in (("ru", "README.ru.md"), ("en", "README.md")):
+            body = (ROOT / page).read_text(encoding="utf-8")
+            images = re.findall(r'\b(?:src|srcset)="([^"]+)"', body)
+            expected = {f"docs/strannik/{lang}/{figure}{layout}.png"
+                        for figure in ("cover", "process", "timing")
+                        for layout in ("", "-mobile")}
+            self.assertEqual(set(images), expected)
+            for path in expected:
+                asset = ROOT / path
+                self.assertTrue(asset.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+                svg = ROOT / "docs/strannik/artwork" / f"{asset.stem}-{lang}.svg"
+                self.assertTrue(svg.is_file(), svg)
+            for path in re.findall(r"^python3 (\S+\.py)", body, flags=re.M):
+                self.assertTrue((ROOT / path).is_file(), path)
+            manifesto = "MANIFESTO.ru.md" if lang == "ru" else "MANIFESTO.md"
+            self.assertIn(f"({manifesto})", body)

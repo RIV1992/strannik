@@ -98,8 +98,11 @@ def validate(root=ROOT, tag=None):
     license_text = license_file.read_text(encoding="utf-8")
     require(license_text.startswith("MIT License\n") and
             license_text == en["LICENSE"] == ru["LICENSE"], "License drift")
-    require(en["scripts/check_day.py"] == ru["scripts/check_day.py"], "Calculator drift")
+    for lang, pkg in packages.items():
+        require(f"**{version} · " in pkg["SKILL.md"], f"Core version drift in {lang}")
     for item in listing:
+        if item.startswith("scripts/"):
+            require(en[item] == ru[item], f"Tool drift in {item}")
         if item.startswith("references/"):
             codes = [sorted(re.findall(r"(?<!\x60)\x60([A-Za-z_][A-Za-z_.0-9]*)\x60", pkg[item]))
                      for pkg in (en, ru)]

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="660" height="754" viewBox="0 0 660 754">
+<rect width="660" height="754" fill="#fbf7ec"/>
+<g transform="translate(239 63) scale(0.88) rotate(0)">
+<path d="M-24 -20 H24 Q30 -20 30 -14 V10 Q30 16 24 16 H-5 L-18 28 V16 H-24 Q-30 16 -30 10 V-14 Q-30 -20 -24 -20 Z" stroke="#153d39" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="-12" cy="-2" r="2" stroke="#153d39" fill="#153d39" stroke-width="1"/>
+<circle cx="0" cy="-2" r="2" stroke="#153d39" fill="#153d39" stroke-width="1"/>
+<circle cx="12" cy="-2" r="2" stroke="#153d39" fill="#153d39" stroke-width="1"/>
+</g>
+<text x="283" y="75" font-family="Lora" font-size="34" font-weight="700" font-style="normal" text-anchor="start" letter-spacing="0" fill="#153d39">Запрос</text>
+<g transform="translate(267 641) scale(0.85) rotate(0)">
+<path d="M0 -16 Q-15 -25 -29 -20V19 Q-15 14 0 23 Q15 14 29 19V-20 Q15 -25 0 -16 V23 M-22 -10 Q-15 -12 -7 -8 M-22 -1 Q-15 -3 -7 1 M-22 8 Q-15 6 -7 10 M8 2L13 7 23 -6" stroke="#153d39" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="315" y="654" font-family="Lora" font-size="34" font-weight="700" font-style="normal" text-anchor="start" letter-spacing="0" fill="#153d39">Гид</text>
+<path d="M330 105 Q330 132 168 132v9 M168 593v4Q330 597 330 608" stroke="#105d57" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="168" y="182" font-family="Lora" font-size="34" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#105d57">Маршрут</text>
+<circle cx="168" cy="254" r="41" stroke="#105d57" fill="#fbf7ec" stroke-width="2.4"/>
+<g transform="translate(168 254) scale(0.94) rotate(0)">
+<path d="M-17 17H16 Q29 17 29 5 Q29 -5 16 -5 H8 M-15 6C-18 1 -28 -9 -28 -16A13 13 0 1 1 -2 -16C-2 -9 -12 1 -15 6Z" stroke="#105d57" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="-15" cy="-16" r="4.2" stroke="#105d57" fill="none" stroke-width="2.4"/>
+<circle cx="-15" cy="17" r="4" stroke="#105d57" fill="#fbf7ec" stroke-width="2.4"/>
+<path d="M17 -26L27 -16 M27 -26L17 -16" stroke="#105d57" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="168" y="335" font-family="IBM Plex Sans" font-size="28" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">12 минут пешком</text>
+<text x="168" y="370" font-family="IBM Plex Sans" font-size="27" font-weight="400" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">до сада</text>
+<circle cx="168" cy="454" r="41" stroke="#105d57" fill="#fbf7ec" stroke-width="2.4"/>
+<g transform="translate(168 454) scale(0.94) rotate(0)">
+<circle cx="0" cy="2" r="24" stroke="#105d57" fill="none" stroke-width="2.7"/>
+<path d="M0 -13V2L11 9 M-6 -29H6 M0 -29V-22 M18 -15L23 -20" stroke="#105d57" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="0" cy="2" r="2" stroke="#105d57" fill="#105d57" stroke-width="2"/>
+</g>
+<text x="168" y="535" font-family="IBM Plex Sans" font-size="28" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">Выйти в 15:43</text>
+<text x="168" y="570" font-family="IBM Plex Sans" font-size="27" font-weight="400" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">к фонтану</text>
+<path d="M330 105 Q330 132 492 132v9 M492 593v4Q330 597 330 608" stroke="#a43c20" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 10"/>
+<text x="492" y="182" font-family="Lora" font-size="34" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#a43c20">Очерк</text>
+<circle cx="492" cy="254" r="41" stroke="#a43c20" fill="#fbf7ec" stroke-width="2.4"/>
+<g transform="translate(492 254) scale(0.94) rotate(0)">
+<path d="M-31 0Q0 -37 31 0 Q0 37 -31 0Z" stroke="#a43c20" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="0" cy="0" r="11" stroke="#a43c20" fill="none" stroke-width="2.7"/>
+<circle cx="0" cy="0" r="4" stroke="#a43c20" fill="#a43c20" stroke-width="1.5"/>
+</g>
+<text x="492" y="335" font-family="IBM Plex Sans" font-size="28" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">Что за арки?</text>
+<text x="492" y="370" font-family="IBM Plex Sans" font-size="27" font-weight="400" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">Сверка с музеем</text>
+<circle cx="492" cy="454" r="41" stroke="#a43c20" fill="#fbf7ec" stroke-width="2.4"/>
+<g transform="translate(492 454) scale(0.94) rotate(0)">
+<path d="M-23 23L-17 -5L0 -16L16 0L5 17L-23 23 M-21 21L-7 7 M-3 -19L4 -26L26 -4L19 3Z" stroke="#a43c20" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="-4" cy="4" r="4" stroke="#a43c20" fill="#fbf7ec" stroke-width="2.4"/>
+</g>
+<text x="492" y="535" font-family="IBM Plex Sans" font-size="28" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">Сначала взгляд,</text>
+<text x="492" y="570" font-family="IBM Plex Sans" font-size="27" font-weight="400" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">потом разгадка</text>
+<path d="M32 696h596" fill="none" stroke="#9da99c" stroke-width="1"/>
+<text x="330" y="733" font-family="IBM Plex Sans" font-size="23" font-weight="400" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#405b56">Учебный пример по инструкции «Странника»</text>
+</svg>

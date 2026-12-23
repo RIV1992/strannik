@@ -1,4 +1,12 @@
-# Evaluation notes · 2026-12-22
+# Evaluation notes
+
+## 0.2.0 · 2026-12-23
+
+At the 0.1.0 source revision the documented reading command had no script to run. With a simple filter, skipping the garden still left a promise of arrival there at 15:32. The new `--joins` mode exposes that sentence for a human editor. The [reading tests](../tests/test_two_lines.py) check exact text, visibility, cut boundaries and both return calculations. The script does not judge the words, rebuild the journey or infer intent.
+
+A separate Russian desk trial used an invented quay, a removed workshop, a clock, a seven-minute walk each way and a 10:25 meeting with a four-minute buffer. The response opened at the clock, set the departure for 10:14, named the return by 10:21, replaced both references to the workshop and left the missing minute hand in the photograph unexplained. It suggested solid and dashed marks for monochrome printing. One simulated reading cannot establish wayfinding in the street or print legibility.
+
+## 0.1.0 · 2026-12-22
 
 ## What the tests can establish
 

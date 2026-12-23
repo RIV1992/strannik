@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="660" height="616" viewBox="0 0 660 616">
+<rect width="660" height="616" fill="#fbf7ec"/>
+<text x="32" y="62" font-family="Lora" font-size="36" font-weight="700" font-style="normal" text-anchor="start" letter-spacing="0" fill="#153d39">Вышли в 15:20</text>
+<text x="32" y="106" font-family="Lora" font-size="29" font-weight="400" font-style="italic" text-anchor="start" letter-spacing="0" fill="#a43c20">В саду есть 11 минут</text>
+<rect x="42" y="138" width="172.8" height="60" fill="#105d57"/>
+<text x="128.4" y="179" font-family="IBM Plex Sans" font-size="31" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#fbf7ec">12</text>
+<rect x="214.8" y="138" width="158.4" height="60" fill="#a43c20"/>
+<text x="294" y="179" font-family="IBM Plex Sans" font-size="31" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#fbf7ec">11</text>
+<rect x="373.2" y="138" width="172.8" height="60" fill="#105d57"/>
+<text x="459.6" y="179" font-family="IBM Plex Sans" font-size="31" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#fbf7ec">12</text>
+<rect x="546" y="138" width="72" height="60" fill="#f3ebd9"/>
+<text x="582" y="179" font-family="IBM Plex Sans" font-size="31" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">5</text>
+<text x="42" y="236" font-family="IBM Plex Sans" font-size="25" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">15:20</text>
+<text x="214.8" y="236" font-family="IBM Plex Sans" font-size="25" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">15:32</text>
+<text x="373.2" y="236" font-family="IBM Plex Sans" font-size="25" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">15:43</text>
+<text x="618" y="236" font-family="IBM Plex Sans" font-size="25" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">16:00</text>
+<text x="32" y="315" font-family="Lora" font-size="36" font-weight="700" font-style="normal" text-anchor="start" letter-spacing="0" fill="#153d39">Вышли в 15:30</text>
+<text x="32" y="359" font-family="Lora" font-size="29" font-weight="400" font-style="italic" text-anchor="start" letter-spacing="0" fill="#a43c20">В саду останется минута</text>
+<path d="M42 421h143" stroke="#9da99c" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<rect x="186" y="391" width="172.8" height="60" fill="#105d57"/>
+<text x="272.4" y="432" font-family="IBM Plex Sans" font-size="31" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#fbf7ec">12</text>
+<rect x="358.8" y="391" width="14.4" height="60" fill="#a43c20"/>
+<rect x="373.2" y="391" width="172.8" height="60" fill="#105d57"/>
+<text x="459.6" y="432" font-family="IBM Plex Sans" font-size="31" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#fbf7ec">12</text>
+<rect x="546" y="391" width="72" height="60" fill="#f3ebd9"/>
+<text x="582" y="432" font-family="IBM Plex Sans" font-size="31" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">5</text>
+<text x="186" y="489" font-family="IBM Plex Sans" font-size="25" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">15:30</text>
+<text x="373.2" y="489" font-family="IBM Plex Sans" font-size="25" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">15:43</text>
+<text x="618" y="489" font-family="IBM Plex Sans" font-size="25" font-weight="700" font-style="normal" text-anchor="middle" letter-spacing="0" fill="#153d39">16:00</text>
+<path d="M29 523h602" fill="none" stroke="#9da99c" stroke-width="1"/>
+<text x="30" y="564" font-family="IBM Plex Sans" font-size="26" font-weight="400" font-style="normal" text-anchor="start" letter-spacing="0" fill="#153d39">По 12 мин на дорогу туда и обратно.</text>
+<text x="30" y="596" font-family="IBM Plex Sans" font-size="26" font-weight="400" font-style="normal" text-anchor="start" letter-spacing="0" fill="#153d39">Оставляем 5 мин на случай задержки.</text>
+</svg>
