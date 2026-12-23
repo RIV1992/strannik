@@ -1,0 +1,87 @@
+"""Exercise the examples and distribution boundaries of both language packages."""
+import hashlib
+import json
+import re
+import runpy
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from package import build
+from validate import FOLDERS, local_links, paths, read_package, validate
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_examples_are_executable_and_equivalent(self):
+        plans = []
+        for folder in FOLDERS.values():
+            check = runpy.run_path(str(ROOT / folder / "scripts/check_day.py"))["check"]
+            text = (ROOT / folder / "references/route.md").read_text(encoding="utf-8")
+            sample = json.loads(re.search(r"\x60{3}json\n(.*?)\n\x60{3}", text, re.S)[1])
+            plans.append(sample)
+            self.assertEqual(check(sample)["end"], "12:40")
+            for walk, status in ((35, "FITS"), (36, "MISSED"), (None, "INCOMPLETE")):
+                variant = {**sample, "stops": [sample["stops"][0], dict(sample["stops"][1], walk=walk)]}
+                self.assertEqual(check(variant)["status"], status)
+        self.assertEqual(*plans)
+
+    def test_screening_queue(self):
+        plan = json.loads((ROOT / "examples/day.json").read_text())
+        for folder in FOLDERS.values():
+            check = runpy.run_path(str(ROOT / folder / "scripts/check_day.py"))["check"]
+            self.assertEqual(check(plan)["end"], "10:55")
+            for delay, expected in ((2, 1), (3, 0), (4, -1), (None, None)):
+                with self.subTest(delay=delay, package=str(folder)):
+                    variant = {**plan, "stops": [dict(plan["stops"][0], queue=delay)]}
+                    result = check(variant)
+                    if expected is None:
+                        self.assertEqual(result["status"], "INCOMPLETE")
+                    else:
+                        self.assertEqual(result["rows"][0]["slack_min"]["entry"], expected)
+                        self.assertEqual(result["status"], "FITS" if expected >= 0 else "MISSED")
+            with self.assertRaises(ValueError):
+                check({**plan, "stops": [dict(plan["stops"][0], queue=-1)]})
+
+    def test_package_rejects_unexpected_files_and_bad_links(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work) / "strannik"
+            shutil.copytree(ROOT / FOLDERS["en"], folder)
+            (folder / "notes.md").write_text("extra file")
+            with self.assertRaisesRegex(ValueError, "manifest"):
+                read_package(folder, paths(ROOT))
+            for link in ("outside", "../strannik/../../outside", "%2e%2e/strannik/../../outside"):
+                with self.assertRaises(ValueError):
+                    local_links(folder / "SKILL.md", f"[bad]({link})", folder)
+
+    def test_versions(self):
+        version = (ROOT / "VERSION").read_text().strip()
+        validate(tag="v" + version)
+        with self.assertRaisesRegex(ValueError, "Tag"):
+            validate(tag="v999.999.999")
+
+    def test_archives_are_reproducible_complete_and_portable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dist = Path(temp)
+            build(dist)
+            first = {p.name: p.read_bytes() for p in dist.iterdir()}
+            build(dist)
+            self.assertEqual(first, {p.name: p.read_bytes() for p in dist.iterdir()})
+            version, listing, _ = validate()
+            sums = (dist / "SHA256SUMS").read_text().splitlines()
+            self.assertEqual(len(sums), 2)
+            for lang, folder in FOLDERS.items():
+                filename = f"strannik-{lang}-v{version}.zip"
+                digest = hashlib.sha256(first[filename]).hexdigest()
+                self.assertIn(f"{digest}  {filename}", sums)
+                expected = {f"strannik/{f}": ROOT / folder / f for f in listing}
+                if (ROOT / "LICENSE").exists():
+                    expected["strannik/LICENSE"] = ROOT / "LICENSE"
+                with ZipFile(dist / filename) as archive:
+                    self.assertEqual(archive.namelist(), sorted(expected))
+                    for key, file in expected.items():
+                        self.assertEqual(archive.read(key), file.read_text(encoding="utf-8").encode())

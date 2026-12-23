@@ -1,0 +1,10 @@
+[
+  "SKILL.md",
+  "agents/openai.yaml",
+  "references/evidence.md",
+  "references/field.md",
+  "references/review.md",
+  "references/route.md",
+  "references/stories.md",
+  "scripts/check_day.py"
+]

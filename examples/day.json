@@ -1,0 +1,19 @@
+{
+  "date": "2026-06-12",
+  "zone": "Europe/Paris",
+  "start": "10:12",
+  "stops": [
+    {
+      "id": "film",
+      "walk": 11,
+      "open": "10:00",
+      "queue": 2,
+      "control": 4,
+      "admit_by": "10:30",
+      "fixed": "10:30",
+      "visit": 20,
+      "out_by": "11:00",
+      "rest": 5
+    }
+  ]
+}
