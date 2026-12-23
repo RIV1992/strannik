@@ -1,0 +1,80 @@
+name: Publish Strannik 0.2.0
+on:
+  push:
+    branches: [import-strannik-4ea13a5]
+permissions:
+  contents: write
+concurrency: strannik-release-0-2-0
+jobs:
+  publish:
+    if: github.repository == 'RIV1992/strannik' && github.ref == 'refs/heads/import-strannik-4ea13a5' && github.event.before == '89a12db761700188391eacd5d7eb6960c709d1dc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ORIGINAL: 4ea13a59131536b74ba7924f01cbca509f5d10eb
+      TAG_OBJECT: 567578f75c6bb65f6c35d236eba4db73b47fa543
+      RELEASE_TREE: feaac1537c6429378bb8fd532dcc1bc0d8616db6
+      MIRROR: ef5b43aaca4cd32e2a74b1db2d086d90d5753703
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify the original history and both release identifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'f57236d1cc83dc7221501d586d6dce02971007d4b77613696f314ee00d29e443  Strannik_0.2.0.bundle' | sha256sum -c -
+          git bundle verify ./Strannik_0.2.0.bundle
+          git -c fetch.fsckObjects=true fetch --no-tags ./Strannik_0.2.0.bundle refs/heads/main:refs/heads/original refs/tags/v0.2.0:refs/tags/v0.2.0
+          test "$(git rev-parse original)" = "$ORIGINAL"
+          test "$(git rev-parse original^{tree})" = "$RELEASE_TREE"
+          test "$(git rev-parse refs/tags/v0.2.0)" = "$TAG_OBJECT"
+          test "$(git rev-parse refs/tags/v0.2.0^{commit})" = "$ORIGINAL"
+          test "$(git rev-list --count original)" = 3
+          test "$(git rev-parse original:.github/workflows/check.yml)" = 05f3799cfe0b4757e983a7e69a0cfd69159d50ed
+          git fsck --full --strict
+          git worktree add --detach source "$ORIGINAL"
+          git -C source log --format='%H %T %s'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Rebuild both packages and verify against the successful main builds
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(head -n1 LICENSE)" = 'MIT License'
+          python scripts/validate.py --release-tag v0.2.0
+          python -m unittest discover -s tests -v
+          python scripts/package.py
+          cp docs/Strannik_Manifest.pdf dist/
+          cd dist
+          echo '4ff27ca62eaabf71cb343ace51fb5963a3e59f84937a7347f5a1fd9ff5a1db51  strannik-en-v0.2.0.zip' | sha256sum -c -
+          echo '7a0e595afe01b51ba36a50409b37bdd312a84043a70687e137fd164bb837ea7d  strannik-ru-v0.2.0.zip' | sha256sum -c -
+          echo '56675625230a88668c75d339ed5e9529a2a2fa1e5c41c29e2c42175980e094a9  Strannik_Manifest.pdf' >> SHA256SUMS
+          sha256sum -c SHA256SUMS
+          sha256sum SHA256SUMS
+      - name: Create both original tag references without changing main or replacing any tags
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/RIV1992/strannik/git/ref/heads/main --jq .object.sha)" = "$MIRROR"
+          test "$(gh api repos/RIV1992/strannik/git/commits/$MIRROR --jq .tree.sha)" = "$RELEASE_TREE"
+          test "$(gh api repos/RIV1992/strannik/releases --jq 'length')" = 0
+          git -c credential.helper='!gh auth git-credential' push --atomic origin refs/tags/v0.2.0:refs/tags/v0.2.0 refs/heads/original:refs/tags/0.2.0
+          git ls-remote origin 'refs/tags/*'
+          test "$(gh api repos/RIV1992/strannik/git/ref/tags/v0.2.0 --jq .object.sha)" = "$TAG_OBJECT"
+          test "$(gh api repos/RIV1992/strannik/git/ref/tags/0.2.0 --jq .object.sha)" = "$ORIGINAL"
+      - name: Publish one bilingual release and verify the downloads
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create 0.2.0 --repo RIV1992/strannik --verify-tag --latest --title 'Странник 0.2.0 · Две линии / Two Lines' --notes-file source/docs/release-v0.2.0.md source/dist/strannik-ru-v0.2.0.zip source/dist/strannik-en-v0.2.0.zip source/dist/SHA256SUMS source/dist/Strannik_Manifest.pdf
+          gh release view 0.2.0 --repo RIV1992/strannik --json tagName,isDraft,isPrerelease,url
+          gh release download 0.2.0 --repo RIV1992/strannik --dir downloaded
+          cmp source/dist/SHA256SUMS downloaded/SHA256SUMS
+          (cd downloaded && sha256sum -c SHA256SUMS)
