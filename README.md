@@ -2,7 +2,7 @@
 
 **A place to look. A story to follow. A way back.**
 
-[Русский](README.ru.md) · [Version 0.1.0](VERSION) · [Install](docs/installation.md) · [Try it](examples/tasks.md) · [Evidence](evaluations/README.md)
+[Русский](README.ru.md) · [Version 0.1.0](VERSION) · [MIT](LICENSE) · [Install](docs/installation.md) · [Try it](examples/tasks.md) · [Evidence](evaluations/README.md)
 
 Strannik is a portable AI skill for writing and checking travel guides. It connects a detail a visitor can notice to a local story, a path between actual entrances and a decision when the day changes. Use it for one paragraph, a self-guided walk, a museum tour, an audio script or an editorial review.
 

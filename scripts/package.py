@@ -15,10 +15,6 @@ def build(destination: Path):
         name = f"strannik-{lang}-v{version}.zip"
         file = destination / name
         entries = {item: package[item].encode("utf-8") for item in listing}
-        if (ROOT / "LICENSE").is_file():
-            if (ROOT / "LICENSE").is_symlink():
-                raise ValueError("Linked license file")
-            entries["LICENSE"] = (ROOT / "LICENSE").read_bytes()
         with ZipFile(file, "w") as archive:
             for item, content in sorted(entries.items()):
                 entry = ZipInfo(f"strannik/{item}", (1980, 1, 1, 0, 0, 0))

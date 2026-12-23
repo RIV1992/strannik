@@ -93,6 +93,11 @@ def validate(root=ROOT, tag=None):
         require(folder.resolve() == folder.absolute(), f"Linked package path {folder}")
         packages[lang] = read_package(folder, listing)
     en, ru = packages["en"], packages["ru"]
+    license_file = root / "LICENSE"
+    require(license_file.is_file() and not license_file.is_symlink(), "Missing or linked LICENSE")
+    license_text = license_file.read_text(encoding="utf-8")
+    require(license_text.startswith("MIT License\n") and
+            license_text == en["LICENSE"] == ru["LICENSE"], "License drift")
     require(en["scripts/check_day.py"] == ru["scripts/check_day.py"], "Calculator drift")
     for item in listing:
         if item.startswith("references/"):

@@ -58,6 +58,19 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     local_links(folder / "SKILL.md", f"[bad]({link})", folder)
 
+    def test_license_must_ship_in_both_languages(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            for item in ("VERSION", "LICENSE"):
+                shutil.copyfile(ROOT / item, root / item)
+            (root / "scripts").mkdir()
+            shutil.copyfile(ROOT / "scripts/manifest.json", root / "scripts/manifest.json")
+            for folder in FOLDERS.values():
+                shutil.copytree(ROOT / folder, root / folder)
+            (root / FOLDERS["ru"] / "LICENSE").write_text("wrong license")
+            with self.assertRaisesRegex(ValueError, "License drift"):
+                validate(root=root)
+
     def test_versions(self):
         version = (ROOT / "VERSION").read_text().strip()
         validate(tag="v" + version)
@@ -79,8 +92,8 @@ class ReleaseTests(unittest.TestCase):
                 digest = hashlib.sha256(first[filename]).hexdigest()
                 self.assertIn(f"{digest}  {filename}", sums)
                 expected = {f"strannik/{f}": ROOT / folder / f for f in listing}
-                if (ROOT / "LICENSE").exists():
-                    expected["strannik/LICENSE"] = ROOT / "LICENSE"
+                self.assertIn("strannik/LICENSE", expected)
+                expected["strannik/LICENSE"] = ROOT / "LICENSE"
                 with ZipFile(dist / filename) as archive:
                     self.assertEqual(archive.namelist(), sorted(expected))
                     for key, file in expected.items():
