@@ -1,0 +1,31 @@
+name: Import verified Strannik history
+on:
+  push:
+    branches: [import-strannik-4ea13a5]
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'RIV1992/strannik' && github.ref == 'refs/heads/import-strannik-4ea13a5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify the original bundle and publish only to the initial empty project
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'f57236d1cc83dc7221501d586d6dce02971007d4b77613696f314ee00d29e443  Strannik_0.2.0.bundle' | sha256sum -c -
+          git bundle verify ./Strannik_0.2.0.bundle
+          git -c fetch.fsckObjects=true fetch --no-tags ./Strannik_0.2.0.bundle refs/heads/main:refs/heads/imported refs/tags/v0.2.0:refs/tags/v0.2.0
+          git fsck --full --strict
+          test "$(git rev-parse imported)" = 4ea13a59131536b74ba7924f01cbca509f5d10eb
+          test "$(git rev-parse imported^{tree})" = feaac1537c6429378bb8fd532dcc1bc0d8616db6
+          test "$(git rev-parse refs/tags/v0.2.0)" = 567578f75c6bb65f6c35d236eba4db73b47fa543
+          test "$(git rev-parse refs/tags/v0.2.0^{commit})" = "$(git rev-parse imported)"
+          test "$(git rev-list --count imported)" = 3
+          test "$(git rev-parse imported:.github/workflows/check.yml)" = 05f3799cfe0b4757e983a7e69a0cfd69159d50ed
+          test "$(git show imported:VERSION)" = 0.2.0
+          test "$(git show imported:LICENSE | head -n1)" = "MIT License"
+          git push --atomic --force-with-lease=refs/heads/main:b7211ff59f022129c1efe7cf34752c2a7420bb8e --force-with-lease=refs/tags/v0.2.0: --force-with-lease=refs/tags/0.2.0: origin refs/heads/imported:refs/heads/main refs/tags/v0.2.0:refs/tags/v0.2.0 refs/heads/imported:refs/tags/0.2.0
+          git ls-remote origin refs/heads/main 'refs/tags/*'
