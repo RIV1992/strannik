@@ -25,3 +25,7 @@ The code for each tool is identical in each language so either folder works offl
 ## 0.2.0 publication
 
 Read the [release notes](release-v0.2.0.md) and [artwork credits](strannik/README.md). Run the tests and packaging instructions above. For this release the assets are the English and Russian archives, their SHA256SUMS file and the Russian PDF. Use the existing tag and verify the resulting page and asset hashes.
+
+## 0.3.0 publication
+
+Read the [release notes](release-v0.3.0.md). Use a clean build directory. Check `python3 scripts/validate.py --release-tag 0.3.0` against VERSION. The validator also accepts the exact prefixed form `v0.3.0`. Verify both installable ZIPs and SHA256SUMS at the target revision. Keep the historical manifesto available from the source tree.

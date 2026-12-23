@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 · After the cut / После сокращения · 2026-12-23
+
+- Add optional `--nearest` to `read_guide.py route --skip ID --joins`. Inspect the closest surviving directions across story-only sections. Existing output stays unchanged when the flag is absent.
+- Ship offline [English](skills/strannik/CHANGELOG.md) and [Russian](locales/ru/skills/strannik/CHANGELOG.md) changelogs, linked directly from both instructions.
+- Check the short screen text on its own when a landmark is hidden.
+- Align fixed-start guidance across languages and distinguish missing the start from late admission. The day calculator is unchanged.
+- Add [practice cases](examples/after-edit.md), [regression checks](tests/test_after_edit.py) and [bilingual notes](docs/release-v0.3.0.md). Accept matching release tags with or without a leading v.
+
 ## 0.2.0 · Two Lines / Две линии · 2026-12-23
 
 - Introduce the [manifesto](MANIFESTO.md), [русский текст](MANIFESTO.ru.md) and an illustrated Russian print edition.

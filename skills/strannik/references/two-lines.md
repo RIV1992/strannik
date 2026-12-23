@@ -27,4 +27,6 @@ Suppose the walk goes from the pier to an arch and on to a square. Cut the arch.
 
 For the [sample draft](review.md), run `python3 scripts/read_guide.py route draft.json --skip arch --joins` inside the skill folder. Repeat `--skip` for several stops. Do not combine this mode with `--start`. You get the neighbouring directions for each continuous cut. A null side marks the edge of the walk. A null instruction inside a section means it has no directions. Check other lines too. The script cannot assess meaning or find a detour.
 
+If a neighbouring section has no route instruction, repeat the check with `--joins --nearest`. The two additional fields `nearest_before` and `nearest_after` give the last surviving route instruction before the cut and the first one after it. They ignore all skipped sections. A null value means no route instruction remains on that side. Read the entire shortened route too. A more distant cue may still need an edit.
+
 Ask how a reader now knows what the next paragraph assumes. Move an observation to where it is still possible or let it go. Recalculate the [journey to the finish](route.md).
