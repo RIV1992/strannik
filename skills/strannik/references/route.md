@@ -40,9 +40,19 @@ The script returns JSON with a *status*. The *rows* array runs through the first
 |---|---|---|
 | FITS | 0 | All supplied windows hold. The *end* field gives the final departure time. |
 | MISSED | 1 | The *at* and *missed* fields identify the first failure. A missed entry reports arrival, readiness and a negative entry margin. Tell the visitor when they would be ready and how late that is. Never invent attendance at the missed session. The *day_boundary* flag indicates a day overrun. Times of 24:00 or later serve only as diagnostics. |
-| INCOMPLETE | 1 | The *at* field names the stop and *unknown* lists missing fields. Calculate the maximum total time available for the unknown durations. Missing data alone cannot establish that the day is impossible. |
+| INCOMPLETE | 1 | The *at* field names the stop and *unknown* lists missing fields. Check what the remaining constraints allow. Missing data alone cannot establish that the day is impossible. |
 | INVALID | 2 | Read the *message* field. Check format, windows, a change of date or zone at a stop and an offset change that day. The script validates supplied values even alongside *null*. |
 
 With INCOMPLETE, check what the known times already prove. For a 09:24 session, reaching the door at 09:25 with two minutes of screening left means missing the start by at least three minutes, whatever the queue. Arriving at 09:22 works only with no queue.
 
-In the example, leave the first hall at 11:10, set off at 11:20 and clear checks at 11:45. The margins at the show are 15 minutes for entry and 20 for exit. The plan ends at 12:40. Check entry and exit margins separately. Never add margins together. The interval between two clock times gives a window. Only after deducting all costs can you tell how much margin remains. If the second walk is unknown, subtract 5 minutes for security from the 40 minutes until the show. The walk can take at most 35 minutes. At 35 there is no margin for delays. At 36 the show is missed. After a delay, recalculate all affected legs.
+### What a gap still tells you
+
+Run `python3 scripts/check_day.py --bounds plan.json` for the first incomplete stop. The status stays INCOMPLETE (exit 1). Read *bounds* in that row. The rest of the day remains unchecked.
+
+- **IMPOSSIBLE** gives *constraint* and *short_by_min*. Even with every unknown duration at its lower limit, entry, exit or departure before midnight fails. Name the blocking constraint. Check a shortened route separately.
+- **CONDITIONAL** gives the inclusive *fixed_window* for an unknown session or *individual_max_min* for missing durations, or both. Each limit assumes the other missing durations are as short as possible and the session can be chosen if unknown. Never combine these maxima. A 20-minute allowance for either queue or screening may allow only 20 minutes in total. Confirm the actual values and rerun. The window says nothing about available tickets.
+- **UNASSESSED** lists *missing_clocks*. Check opening, last admission and clearance times before using this calculation.
+
+For readiness at 14:17, last admission at 14:35, an 18-minute visit and clearance by 14:45 with no outside break, a session can start from 14:17 through 14:27. Last admission limits readiness. It need not limit the start of a show once inside.
+
+In the original two-stop JSON example, leave the first hall at 11:10, set off at 11:20 and clear checks at 11:45. The margins at the show are 15 minutes for entry and 20 for exit. The plan ends at 12:40. Check entry and exit margins separately. Never add margins together. The interval between two clock times gives a window. Only after deducting all costs can you tell how much margin remains. If the second walk is unknown, subtract 5 minutes for security from the 40 minutes until the show. The walk can take at most 35 minutes. At 35 there is no margin for delays. At 36 the show is missed. After a delay, recalculate all affected legs.

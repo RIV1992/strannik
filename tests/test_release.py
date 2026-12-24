@@ -124,6 +124,28 @@ class ReleaseTests(unittest.TestCase):
                     self.assertEqual(join["nearest_before"]["section"], "fork")
                     self.assertIsNone(join["nearest_after"])
 
+    def test_extracted_calculators_stop_at_an_uncertain_ticket(self):
+        plan = json.loads((ROOT / "examples/day.json").read_text())
+        plan["stops"][0]["fixed"] = "unknown"
+        with tempfile.TemporaryDirectory() as temp:
+            dist = Path(temp)
+            build(dist)
+            for lang in FOLDERS:
+                with self.subTest(lang=lang):
+                    archive, = dist.glob(f"strannik-{lang}-*.zip")
+                    with ZipFile(archive) as package:
+                        package.extractall(dist / lang)
+                    result = subprocess.run(
+                        [sys.executable, "-I", "-B", "scripts/check_day.py", "--bounds"],
+                        cwd=dist / lang / "strannik", input=json.dumps(plan),
+                        capture_output=True, timeout=10, text=True,
+                    )
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    answer = json.loads(result.stdout)
+                    self.assertEqual(answer["status"], "INCOMPLETE")
+                    self.assertEqual(answer["rows"][0]["bounds"]["fixed_window"], ["10:29", "10:40"])
+                    self.assertNotIn("end", answer)
+
     def test_artwork_and_relative_paths_in_readmes(self):
         for lang, page in (("ru", "README.ru.md"), ("en", "README.md")):
             body = (ROOT / page).read_text(encoding="utf-8")

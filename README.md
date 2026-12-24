@@ -111,7 +111,7 @@ Keep the reserved visit, leave time to rest and show where to cut the walk
 if it rains. Give me the guest text first, then any checks still needed.
 ```
 
-[Use a prompt without installation](docs/portable-prompt.md). The host supplies source access, maps and file tools. The optional [day calculator](skills/strannik/scripts/check_day.py) uses Python 3.11+ and a time zone database. It runs locally on supplied values.
+[Use a prompt without installation](docs/portable-prompt.md). The host supplies source access, maps and file tools. The optional [day calculator](skills/strannik/scripts/check_day.py) uses Python 3.11+ and a time zone database. It runs locally on supplied values. For incomplete inputs, [request bounds](skills/strannik/references/route.md#what-a-gap-still-tells-you) with `--bounds`.
 
 ## What's in the skill
 

@@ -1,5 +1,7 @@
 # Evaluation notes
 
+[Incomplete tickets · candidate checks, limits and decision](session-bounds.md)
+
 ## 0.3.0 · 2026-12-23
 
 [After the cut · evidence and limitations](after-edit.md)

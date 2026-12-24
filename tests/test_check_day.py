@@ -166,6 +166,92 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(previous["status"], "FITS")
 
 
+class BoundsTests(unittest.TestCase):
+    def limits(self, data):
+        result = check(data, bounds=True)
+        self.assertEqual(result["status"], "INCOMPLETE")
+        self.assertNotIn("end", result)
+        row = result["rows"][-1]
+        self.assertFalse({"start", "finish", "leave", "ready", "arrival"} & row.keys())
+        return row["bounds"]
+
+    def test_inclusive_window_against_every_minute_of_the_day(self):
+        show = stop(walk=7, open="14:10", queue=4, control=3, admit_by="14:35",
+                    fixed="unknown", visit=18, out_by="14:45", rest=0)
+        data = plan(show, stop("later"), start="14:00")
+        self.assertEqual(len(check(data, bounds=True)["rows"]), 1)
+        self.assertNotIn("bounds", check(data)["rows"][0])
+        bounds = self.limits(data)
+        self.assertEqual(bounds, {"state": "CONDITIONAL", "fixed_window": ["14:17", "14:27"]})
+        for minute in range(1440):
+            time = f"{minute // 60:02}:{minute % 60:02}"
+            lo, hi = bounds["fixed_window"]
+            # Times outside the venue's opening interval are invalid inputs.
+            if not "14:10" <= time <= "14:45":
+                self.assertFalse(lo <= time <= hi)
+                with self.assertRaisesRegex(ValueError, "fixed"):
+                    check(plan(dict(show, fixed=time), start="14:00"))
+                continue
+            actual = check(plan(dict(show, fixed=time), start="14:00"))
+            self.assertEqual(actual["status"] == "FITS", lo <= time <= hi, time)
+
+    def test_known_miss_and_exact_zero_are_different(self):
+        show = stop(walk=25, queue=None, fixed="09:24")
+        self.assertEqual(self.limits(plan(show)),
+                         {"state": "IMPOSSIBLE", "constraint": "entry", "short_by_min": 3})
+        self.assertEqual(self.limits(plan(dict(show, walk=22))),
+                         {"state": "CONDITIONAL", "individual_max_min": {"queue": 0}})
+
+    def test_session_can_start_after_admission_after_previous_stop(self):
+        show = stop("next", walk=5, open="10:00", queue=0, control=0,
+                    fixed="unknown", admit_by="10:00", out_by="10:30")
+        self.assertEqual(self.limits(plan(stop(), show))["fixed_window"], ["10:00", "10:10"])
+        self.assertEqual(self.limits(plan(stop(), dict(show, walk=6)))["constraint"], "entry")
+
+    def test_known_session_cannot_slide_and_rest_must_end_today(self):
+        show = stop(fixed="09:41", queue=None)
+        self.assertEqual(self.limits(plan(show)),
+                         {"state": "IMPOSSIBLE", "constraint": "exit", "short_by_min": 1})
+        late = stop(open="23:30", admit_by="23:40", out_by="23:59", fixed="unknown",
+                    walk=0, queue=0, control=0, rest=9)
+        self.assertEqual(self.limits(plan(late))["fixed_window"], ["23:30", "23:30"])
+        self.assertEqual(self.limits(plan(dict(late, rest=10))),
+                         {"state": "IMPOSSIBLE", "constraint": "day_boundary", "short_by_min": 1})
+
+    def test_individual_limits_are_not_a_joint_budget(self):
+        partial = stop(queue=None, control=None, fixed="unknown")
+        self.assertEqual(self.limits(plan(partial)), {
+            "state": "CONDITIONAL", "fixed_window": ["09:20", "09:40"],
+            "individual_max_min": {"queue": 20, "control": 20},
+        })
+        together = dict(partial, queue=20, control=20, fixed="09:40")
+        self.assertEqual(check(plan(together))["status"], "MISSED")
+
+    def test_each_duration_at_and_beyond_its_limit(self):
+        for fixed in (None, "09:27", "unknown"):
+            for field in ("queue", "control", "walk", "visit", "rest"):
+                with self.subTest(fixed=fixed, field=field):
+                    show = stop(fixed=fixed, **{field: None})
+                    bounds = self.limits(plan(show))
+                    limit = bounds["individual_max_min"][field]
+                    for value, expected in ((limit, "FITS"), (limit + 1, "MISSED")):
+                        # With a missing session, choose the earliest feasible start
+                        # for this duration by using flexible entry.
+                        filled = dict(show, **{field: value})
+                        if fixed == "unknown":
+                            del filled["fixed"]
+                        self.assertEqual(check(plan(filled))["status"], expected)
+
+    def test_missing_opening_hours_and_malformed_inputs(self):
+        for field in ("open", "admit_by", "out_by"):
+            self.assertEqual(self.limits(plan(stop(fixed="unknown", **{field: None}))),
+                             {"state": "UNASSESSED", "missing_clocks": [field]})
+        with self.assertRaisesRegex(ValueError, "queue"):
+            check(plan(stop(fixed="unknown"), stop("bad", queue=False)), bounds=True)
+        for data in (plan(), plan(stop(walk=41))):
+            self.assertEqual(check(data, bounds=True), check(data))
+
+
 class CommandLineTests(unittest.TestCase):
     def run_cli(self, text, *args, script=SCRIPT):
         process = subprocess.run(
