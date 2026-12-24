@@ -54,7 +54,7 @@ def validate_day(date: object, zone: object) -> None:
         raise ValueError("UTC offset changes on this local date. Use absolute instants.")
 
 
-def parse_stops(plan: dict) -> dict[str, dict[str, int]]:
+def parse_stops(plan: dict) -> dict[str, dict[str, int | None]]:
     """Validate all supplied fields before evaluating stops in input order."""
     stops = plan.get("stops")
     if not isinstance(stops, list) or not stops:
@@ -74,20 +74,74 @@ def parse_stops(plan: dict) -> dict[str, dict[str, int]]:
 
         values = {}
         for field in (*REQUIRED, "fixed"):
-            if stop.get(field) is not None:
+            # Keep JSON null flexible for existing plans. Only a declared
+            # timed session with an unknown start needs a missing fixed field.
+            if field == "fixed" and stop.get(field) == "unknown":
+                values[field] = None
+            elif stop.get(field) is not None:
                 parse = minute if field in CLOCK_FIELDS else number
                 values[field] = parse(stop[field], f"{path}.{field}")
 
         # Admission can close before a fixed session starts. Check each separately.
         for middle in ("admit_by", "fixed"):
-            times = [values[k] for k in ("open", middle, "out_by") if k in values]
+            times = [values[k] for k in ("open", middle, "out_by") if values.get(k) is not None]
             if times != sorted(times):
                 raise ValueError(f"{path} requires open <= {middle} <= out_by")
         parsed[key] = values
     return parsed
 
 
-def check(plan: object) -> dict:
+def stop_bounds(cursor: int, stop: dict[str, int | None]) -> dict:
+    """Project this stop's constraints onto each missing duration or session time."""
+    missing = [k for k in ("open", "admit_by", "out_by") if k not in stop]
+    if missing:
+        return {"state": "UNASSESSED", "missing_clocks": missing}
+
+    # All durations are nonnegative. Minimizing each unknown gives a lower
+    # bound, never a schedule. Any extra duration can only tighten a limit.
+    delays = stop.get("queue", 0) + stop.get("control", 0)
+    ready = max(cursor + stop.get("walk", 0), stop["open"]) + delays
+    fixed = stop.get("fixed")
+    deadline = stop["admit_by"] if fixed is None else min(stop["admit_by"], fixed)
+    if ready > deadline:
+        return {"state": "IMPOSSIBLE", "constraint": "entry", "short_by_min": ready - deadline}
+
+    # A known session keeps its start. With an unknown session the earliest
+    # possible start equals readiness, even if admission closes before the show.
+    start = ready if fixed is None else fixed
+    finish = start + stop.get("visit", 0)
+    leave = finish + stop.get("rest", 0)
+    exit_room = stop["out_by"] - finish
+    day_room = MINUTES_PER_DAY - 1 - leave
+    if exit_room < 0:
+        return {"state": "IMPOSSIBLE", "constraint": "exit", "short_by_min": -exit_room}
+    if day_room < 0:
+        return {"state": "IMPOSSIBLE", "constraint": "day_boundary", "short_by_min": -day_room}
+
+    result = {"state": "CONDITIONAL"}
+    start_room = min(exit_room, day_room)
+    if fixed is None:
+        latest = start + start_room
+        deadline = min(deadline, latest)
+        if "fixed" in stop:
+            result["fixed_window"] = [clock(start), clock(latest)]
+
+    # A longer walk may consume waiting time before opening. Queue and
+    # screening cannot. Each maximum holds with all OTHER gaps minimized.
+    limits = {
+        "walk": deadline - delays - cursor,
+        "queue": deadline - ready,
+        "control": deadline - ready,
+        "visit": start_room,
+        "rest": day_room,
+    }
+    missing_limits = {k: v for k, v in limits.items() if k not in stop}
+    if missing_limits:
+        result["individual_max_min"] = missing_limits
+    return result
+
+
+def check(plan: object, *, bounds: bool = False) -> dict:
     """Return a schedule up to the first gap or miss. Raise ValueError for invalid input."""
     if not isinstance(plan, dict):
         raise ValueError("Expected one plan object")
@@ -100,8 +154,12 @@ def check(plan: object) -> dict:
         row = {"id": key}
         result["rows"].append(row)
         unknown = [field for field in REQUIRED if field not in stop]
+        if "fixed" in stop and stop["fixed"] is None:
+            unknown.append("fixed")
         if unknown:
             row["unknown"] = unknown
+            if bounds:
+                row["bounds"] = stop_bounds(cursor, stop)
             return dict(result, status="INCOMPLETE", at=key)
 
         arrival = cursor + stop["walk"]
@@ -151,13 +209,16 @@ def invalid_constant(token: str) -> None:
 def main(args: list[str]) -> int:
     """Read one UTF-8 JSON plan from a path or stdin and emit one JSON result."""
     try:
+        bounds = args[:1] == ["--bounds"]
+        if bounds:
+            args = args[1:]
         if len(args) > 1:
-            raise ValueError("Usage: check_day.py [plan.json]")
+            raise ValueError("Usage: check_day.py [--bounds] [plan.json]")
         raw = Path(args[0]).read_bytes() if args else sys.stdin.buffer.read()
         plan = json.loads(
             raw.decode("utf-8"), object_pairs_hook=unique_fields, parse_constant=invalid_constant
         )
-        result = check(plan)
+        result = check(plan, bounds=bounds)
         output = json.dumps(result, ensure_ascii=False, indent=2).encode("utf-8")
     except (ValueError, OSError, RecursionError, OverflowError) as exc:
         print(json.dumps({"status": "INVALID", "message": str(exc)}))

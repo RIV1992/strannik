@@ -111,7 +111,7 @@ python3 locales/ru/skills/strannik/scripts/read_guide.py route examples/shorten.
 если пойдёт дождь. Дай текст для гостя и отдельно вопросы редактору.
 ```
 
-[Вариант для обычного чата](docs/portable-prompt.md). Поиск, карты и работа с файлами зависят от возможностей помощника. Для [калькулятора дня](locales/ru/skills/strannik/scripts/check_day.py) нужны Python 3.11+ и база часовых поясов. При отсутствии Python расчёт можно выполнить вручную.
+[Вариант для обычного чата](docs/portable-prompt.md). Поиск, карты и работа с файлами зависят от возможностей помощника. Для [калькулятора дня](locales/ru/skills/strannik/scripts/check_day.py) нужны Python 3.11+ и база часовых поясов. При отсутствии Python расчёт можно выполнить вручную. Когда данных не хватает, [проверь границы](locales/ru/skills/strannik/references/route.md#что-можно-доказать-при-пропуске) с помощью `--bounds`.
 
 ## Из чего состоит навык
 
