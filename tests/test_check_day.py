@@ -203,6 +203,29 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(result, check(data))
 
+    def test_timed_ticket_with_unknown_start_is_not_flexible(self):
+        for script in (SCRIPT, RU_SCRIPT):
+            with self.subTest(script=script):
+                # Ready at 09:25. A single minute changes whether we can attend.
+                for options, status, code in (
+                    ({}, "FITS", 0), ({"fixed": None}, "FITS", 0),
+                    ({"fixed": "09:24"}, "MISSED", 1), ({"fixed": "09:25"}, "FITS", 0),
+                    ({"fixed": "09:40"}, "FITS", 0), ({"fixed": "09:41"}, "MISSED", 1),
+                ):
+                    with self.subTest(options=options):
+                        actual, result = self.run_cli(json.dumps(plan(stop(**options))), script=script)
+                        self.assertEqual((actual, result["status"]), (code, status))
+                for changes, missing in (({}, ["fixed"]), ({"queue": None}, ["queue", "fixed"])):
+                    data = plan(stop(fixed="unknown", **changes), stop("later"))
+                    actual, result = self.run_cli(json.dumps(data), script=script)
+                    self.assertEqual((actual, result["status"]), (1, "INCOMPLETE"))
+                    self.assertEqual(result["at"], "hall")
+                    self.assertEqual(result["rows"], [{"id": "hall", "unknown": missing}])
+                    self.assertNotIn("end", result)
+                data = plan(stop(fixed="unknown", out_by="09:39"))
+                actual, result = self.run_cli(json.dumps(data), script=script)
+                self.assertEqual((actual, result["status"]), (2, "INVALID"))
+
     def test_usage_and_missing_file_are_json_errors(self):
         for args in (("one", "two"), (str(ROOT / "nonexistent.json"),)):
             with self.subTest(args=args):

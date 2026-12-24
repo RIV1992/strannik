@@ -54,7 +54,7 @@ def validate_day(date: object, zone: object) -> None:
         raise ValueError("UTC offset changes on this local date. Use absolute instants.")
 
 
-def parse_stops(plan: dict) -> dict[str, dict[str, int]]:
+def parse_stops(plan: dict) -> dict[str, dict[str, int | None]]:
     """Validate all supplied fields before evaluating stops in input order."""
     stops = plan.get("stops")
     if not isinstance(stops, list) or not stops:
@@ -74,13 +74,17 @@ def parse_stops(plan: dict) -> dict[str, dict[str, int]]:
 
         values = {}
         for field in (*REQUIRED, "fixed"):
-            if stop.get(field) is not None:
+            # Keep JSON null flexible for existing plans. Only a declared
+            # timed session with an unknown start needs a missing fixed field.
+            if field == "fixed" and stop.get(field) == "unknown":
+                values[field] = None
+            elif stop.get(field) is not None:
                 parse = minute if field in CLOCK_FIELDS else number
                 values[field] = parse(stop[field], f"{path}.{field}")
 
         # Admission can close before a fixed session starts. Check each separately.
         for middle in ("admit_by", "fixed"):
-            times = [values[k] for k in ("open", middle, "out_by") if k in values]
+            times = [values[k] for k in ("open", middle, "out_by") if values.get(k) is not None]
             if times != sorted(times):
                 raise ValueError(f"{path} requires open <= {middle} <= out_by")
         parsed[key] = values
@@ -100,6 +104,8 @@ def check(plan: object) -> dict:
         row = {"id": key}
         result["rows"].append(row)
         unknown = [field for field in REQUIRED if field not in stop]
+        if "fixed" in stop and stop["fixed"] is None:
+            unknown.append("fixed")
         if unknown:
             row["unknown"] = unknown
             return dict(result, status="INCOMPLETE", at=key)
